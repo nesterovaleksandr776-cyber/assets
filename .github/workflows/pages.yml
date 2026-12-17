@@ -41,6 +41,11 @@ jobs:
             fi
           done
 
+      - name: Restore subscription mirror
+        env:
+          SITE_ARCHIVE_KEY: ${{ secrets.SITE_ARCHIVE_KEY }}
+        run: python3 .github/vionode-unpack.py
+
       - name: Upload
         uses: actions/upload-pages-artifact@v4
         with:
