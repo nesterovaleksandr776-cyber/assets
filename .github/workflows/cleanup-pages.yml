@@ -1,0 +1,31 @@
+name: Cleanup Pages Artifacts
+
+on:
+  workflow_run:
+    workflows: ["Vionode Pages"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Delete deployed artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          IDS=$(gh api --paginate \
+            "repos/$REPO/actions/runs/$RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name == "github-pages") | .id')
+
+          for ID in $IDS; do
+            gh api --method DELETE \
+              "repos/$REPO/actions/artifacts/$ID"
+            echo "ARTIFACT REMOVED: $ID"
+          done
